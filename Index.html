@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #e9ecef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 2.5em;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 650px;
+            transition: all 0.3s ease;
+        }
+        h2 {
+            text-align: center;
+            color: #343a40;
+            margin-bottom: 1.5em;
+        }
+        .form-group {
+            margin-bottom: 1.5em;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.6em;
+            font-weight: 600;
+            color: #495057;
+        }
+        input[type="text"], input[type="radio"] + label {
+            width: 100%;
+            padding: 0.8em;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .radio-options {
+            display: flex;
+            flex-direction: column; /* Hiển thị các tùy chọn theo chiều dọc */
+            gap: 1em;
+        }
+        .radio-option-item {
+            display: flex;
+            align-items: center; /* Căn chỉnh các mục theo chiều dọc */
+        }
+        input[type="radio"] {
+            margin-right: 0.8em;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ced4da;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        input[type="radio"]:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        input[type="radio"]:checked:after {
+            content: '✔';
+            color: #fff;
+            font-size: 12px;
+            position: relative;
+            left: 3px;
+            top: -1px;
+        }
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 1em;
+        }
+        button {
+            flex-grow: 1;
+            padding: 0.9em;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        #studentInfo, #surveyForm {
+            display: none;
+            border-top: 2px solid #e9ecef;
+            padding-top: 1.5em;
+            margin-top: 1.5em;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        p {
+            margin: 0.5em 0;
+            color: #555;
+        }
+        strong {
+            color: #333;
+        }
+        .loading, .error {
+            text-align: center;
+            margin-top: 1em;
+            font-style: italic;
+        }
+        .loading { color: #007bff; }
+        .error { color: #dc3545; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Khảo sát sinh viên TBU</h2>
+        
+        <div class="form-group">
+            <label for="studentId">Nhập Mã sinh viên:</label>
+            <input type="text" id="studentId" placeholder="Ví dụ: TBU12345">
+            <button onclick="searchStudent()">Tìm kiếm</button>
+        </div>
+
+        <div id="loadingMessage" class="loading" style="display: none;">Đang tìm kiếm...</div>
+        <div id="errorMessage" class="error" style="display: none;">Không tìm thấy mã sinh viên. Vui lòng thử lại.</div>
+
+        <div id="studentInfo">
+            <p><strong>Họ tên:</strong> <span id="hoTen"></span></p>
+            <p><strong>Ngày sinh:</strong> <span id="ngaySinh"></span></p>
+            <p><strong>Số CCCD:</strong> <span id="soCccd"></span></p>
+            <p><strong>Ngành học:</strong> <span id="nganhHoc"></span></p>
+            <input type="hidden" id="hiddenHoTen">
+            <input type="hidden" id="hiddenNganhHoc">
+        </div>
+
+        <div id="surveyForm">
+            <form id="surveyDataForm">
+                <div class="form-group">
+                    <label>1. Bạn biết trường TBU qua những kênh thông tin nào?</label>
+                    <div class="radio-options">
+                        <div class="radio-option-item">
+                            <input type="radio" id="kenh1" name="kenhThongTin" value="Qua các trang mạng xã hội facebook, zalo...">
+                            <label for="kenh1">Qua các trang mạng xã hội facebook, zalo...</label>
+                        </div>
+                        <div class="radio-option-item">
+                            <input type="radio" id="kenh2" name="kenhThongTin" value="Qua người nghe thầy cô của TBU đến trường THPT giới thiệu">
+                            <label for="kenh2">Qua người nghe thầy cô của TBU đến trường THPT giới thiệu</label>
+                        </div>
+                        <div class="radio-option-item">
+                            <input type="radio" id="kenh3" name="kenhThongTin" value="Qua đến trực tiếp trường">
+                            <label for="kenh3">Qua đến trực tiếp trường</label>
+                        </div>
+                        <div class="radio-option-item">
+                            <input type="radio" id="kenh4" name="kenhThongTin" value="Qua bạn bè, người thân">
+                            <label for="kenh4">Qua bạn bè, người thân</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mongMuon">2. Mong muốn của bạn khi học tại Trường Đại học Thái Bình?</label>
+                    <input type="text" id="mongMuon" name="mongMuon" placeholder="Nhập câu trả lời của bạn">
+                </div>
+                <button type="submit">Gửi</button>
+            </form>
+        </div>
+    </div>
+   <script>
+    // Dán dữ liệu sinh viên từ Google Sheet vào đây
+    const studentData = {
+        '2400139': {
+            hoTen: 'Vũ Quý An',
+            ngaySinh: '19/12/2006',
+            soCccd: '034206014628',
+            nganhHoc: 'Công nghệ thông tin'
+        },
+        // ... thêm dữ liệu của bạn vào đây
+    };
+
+    // Thay thế bằng URL API của bạn
+    const API_URL = "https://script.google.com/macros/s/AKfycbzwJj7G6wCLOgzSBg-OWtL-TEW86e1u0s5SZdc0J5RzurR8TU1xB7ct_FaxJTa57Hp_/exec";
+
+    // Xử lý logic trên giao diện
+    function searchStudent() {
+        const studentId = document.getElementById('studentId').value.trim();
+        const studentInfo = studentData[studentId];
+        
+        document.getElementById('loadingMessage').style.display = 'none';
+        
+        if (studentInfo) {
+            document.getElementById('hoTen').innerText = studentInfo.hoTen;
+            document.getElementById('ngaySinh').innerText = studentInfo.ngaySinh;
+            document.getElementById('soCccd').innerText = studentInfo.soCccd;
+            document.getElementById('nganhHoc').innerText = studentInfo.nganhHoc;
+            
+            document.getElementById('studentInfo').style.display = 'block';
+            document.getElementById('surveyForm').style.display = 'block';
+        } else {
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+    }
+
+    // Xử lý gửi khảo sát bằng cách gửi yêu cầu POST đến API
+    document.getElementById('surveyDataForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const studentId = document.getElementById('studentId').value.trim();
+        const studentInfo = studentData[studentId];
+        const kenhThongTin = document.querySelector('input[name="kenhThongTin"]:checked');
+        const mongMuon = document.getElementById('mongMuon').value.trim();
+
+        if (!kenhThongTin || !mongMuon) {
+            alert('Vui lòng trả lời đầy đủ các câu hỏi khảo sát.');
+            return;
+        }
+
+        const surveyData = {
+            studentId: studentId,
+            hoTen: studentInfo.hoTen,
+            nganhHoc: studentInfo.nganhHoc,
+            kenhThongTin: kenhThongTin.value,
+            mongMuon: mongMuon
+        };
+
+        // Gửi yêu cầu POST đến Apps Script API
+        fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify(surveyData),
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.result === 'success') {
+                alert('Cảm ơn bạn đã tham gia khảo sát!');
+                onSurveySuccess();
+            } else {
+                alert('Có lỗi xảy ra: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Đã xảy ra lỗi khi gửi dữ liệu.');
+            console.error('Error:', error);
+        });
+    });
+
+    function onSurveySuccess() {
+        document.getElementById('studentInfo').style.display = 'none';
+        document.getElementById('surveyForm').style.display = 'none';
+        document.getElementById('studentId').value = '';
+        document.getElementById('mongMuon').value = '';
+        
+        const selectedRadio = document.querySelector('input[name="kenhThongTin"]:checked');
+        if(selectedRadio) {
+            selectedRadio.checked = false;
+        }
+    }
+</script>
+</body>
+</html>
